@@ -27,11 +27,9 @@
     "name": "Sai Krishna Arthanari",
     "jobTitle": "Machine Learning Engineer",
     "url": "https://saikarthickgit.github.io/saikrishnaarthanari.github.io/",
-    "email": "mailto:arthanarisaikrishna@gmail.com",
-    "alumniOf": [
-      {"@type": "CollegeOrUniversity", "name": "University at Buffalo, SUNY"},
-      {"@type": "CollegeOrUniversity", "name": "Anna University"}
-    ],
+    "email": "arthanarisaikrishna@gmail.com",
+    "alumniOf": {"@type": "CollegeOrUniversity", "name": "Anna University"},
+    "affiliation": {"@type": "CollegeOrUniversity", "name": "University at Buffalo, SUNY"},
     "knowsAbout": ["Machine Learning", "Deep Learning", "Natural Language Processing", "Large Language Models", "Retrieval-Augmented Generation", "MLOps", "Cloud Engineering", "Microsoft Azure", "AWS", "Kubernetes"],
     "sameAs": [
       "https://www.linkedin.com/in/saikrishna-sarthana/",
@@ -62,6 +60,7 @@
       --border: #e2e8f0;
       --accent: #4f46e5;
       --accent-2: #0891b2;
+      --on-accent: #ffffff;
       --accent-soft: rgba(79, 70, 229, 0.08);
       --good: #059669;
       --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
@@ -72,7 +71,7 @@
       :root:not([data-theme="light"]) {
         --bg: #0b1020; --bg-soft: #0f1629; --surface: #121a2f;
         --text: #e6e9f2; --text-2: #b4bccc; --text-3: #8a94a8;
-        --border: #222c44; --accent: #8b8cff; --accent-2: #38bdf8;
+        --border: #222c44; --accent: #8b8cff; --accent-2: #38bdf8; --on-accent: #0b1020;
         --accent-soft: rgba(139, 140, 255, 0.12); --good: #34d399;
         --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
       }
@@ -80,7 +79,7 @@
     :root[data-theme="dark"] {
       --bg: #0b1020; --bg-soft: #0f1629; --surface: #121a2f;
       --text: #e6e9f2; --text-2: #b4bccc; --text-3: #8a94a8;
-      --border: #222c44; --accent: #8b8cff; --accent-2: #38bdf8;
+      --border: #222c44; --accent: #8b8cff; --accent-2: #38bdf8; --on-accent: #0b1020;
       --accent-soft: rgba(139, 140, 255, 0.12); --good: #34d399;
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
     }
@@ -98,8 +97,9 @@
     a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
     .container { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
     .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
-    .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: #fff; padding: 8px 12px; border-radius: 8px; z-index: 2000; }
+    .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--on-accent); padding: 8px 12px; border-radius: 8px; z-index: 2000; }
     .skip:focus { left: 8px; }
+    main:focus { outline: none; }
 
     /* Header */
     header {
@@ -134,7 +134,7 @@
       background: var(--surface); transition: transform .15s ease, box-shadow .15s ease;
     }
     .btn:hover { text-decoration: none; transform: translateY(-1px); box-shadow: var(--shadow); }
-    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
     .btn svg { width: 18px; height: 18px; }
 
     /* Hero */
@@ -269,7 +269,9 @@
     }
 
     @media print {
-      header, .cta, .icon-btn, footer { display: none !important; }
+      header, .hero .cta, .icon-btn, footer { display: none !important; }
+      .contact .cta a[href^="http"]::after, .contact .cta a[href^="mailto"]::after { content: " (" attr(href) ")"; font-weight: 400; }
+      .contact .cta a[href^="mailto"]::after { content: ""; }
       .js .reveal { opacity: 1 !important; transform: none !important; }
       section { padding: 24px 0; }
       .card, .job, .metric, .stage { box-shadow: none; break-inside: avoid; }
@@ -305,7 +307,7 @@
     </nav>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <!-- Hero -->
     <section class="hero" id="top">
       <div class="container">
@@ -631,6 +633,12 @@
         root.setAttribute('data-theme', next);
         try { localStorage.setItem('theme', next); } catch (e) {}
       });
+      // Keep other open tabs in sync with a theme change.
+      window.addEventListener('storage', function (e) {
+        if (e.key !== 'theme') return;
+        if (e.newValue === 'dark' || e.newValue === 'light') root.setAttribute('data-theme', e.newValue);
+        else root.removeAttribute('data-theme');
+      });
     })();
 
     // Mobile menu
@@ -646,7 +654,7 @@
       });
     })();
 
-    // Reveal on scroll and active nav link
+    // Reveal on scroll
     (function () {
       var items = document.querySelectorAll('.reveal');
       if (!('IntersectionObserver' in window)) {
@@ -657,16 +665,27 @@
         entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
       }, { threshold: 0.12 });
       items.forEach(function (el) { io.observe(el); });
+    })();
 
+    // Highlight the nav link for the section in the middle of the screen
+    (function () {
       var navLinks = document.querySelectorAll('.nav-links a');
-      var spy = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (en.isIntersecting) {
-            navLinks.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id); });
-          }
+      var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id]'));
+      var ticking = false;
+      function update() {
+        ticking = false;
+        var mid = window.innerHeight / 2, currentId = '';
+        sections.forEach(function (s) {
+          var r = s.getBoundingClientRect();
+          if (r.top <= mid && r.bottom > mid) currentId = s.id;
         });
-      }, { rootMargin: '-45% 0px -50% 0px' });
-      document.querySelectorAll('main section[id]').forEach(function (s) { spy.observe(s); });
+        navLinks.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + currentId); });
+      }
+      window.addEventListener('scroll', function () {
+        if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+      }, { passive: true });
+      window.addEventListener('resize', update);
+      update();
     })();
   </script>
 </body>
